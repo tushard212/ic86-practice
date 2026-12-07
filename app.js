@@ -79,6 +79,7 @@
   function renderStats() {
     const summary = core.summarize(bank, state, activeGroup);
     byId("answered-count").textContent = `${summary.answered} / ${summary.total}`;
+    byId("float-count").textContent = `Group ${activeGroup}: ${summary.answered} / ${summary.total} answered`;
     byId("group-progress").max = summary.total;
     byId("group-progress").value = summary.answered;
     byId("attempt-count").textContent = state.groups[activeGroup].attempts;

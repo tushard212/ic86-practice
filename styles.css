@@ -260,3 +260,9 @@ legend { padding: 0; }
 #report-view .button { border-color: var(--line); margin-bottom: 40px; }
 [data-theme="dark"] .report-stat, [data-theme="dark"] .report-table { background: #162422; }
 @media (max-width: 700px) { .report-table { display: block; overflow-x: auto; } }
+
+.floating-submit { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: flex; justify-content: center; align-items: center; gap: 18px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: #f6f7f2ee; border-top: 1px solid var(--line); backdrop-filter: blur(10px); box-shadow: 0 -6px 20px #0000000f; }
+.floating-submit .submit-button { width: auto; min-width: 180px; margin: 0; }
+.float-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.practice-view { padding-bottom: 90px; }
+[data-theme="dark"] .floating-submit { background: #0f1a19ee; box-shadow: 0 -6px 20px #00000066; }

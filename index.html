@@ -82,11 +82,14 @@
             <div class="score-breakdown"><span><i class="dot correct"></i><strong id="correct-count">0</strong> correct</span><span><i class="dot incorrect"></i><strong id="incorrect-count">0</strong> incorrect</span></div>
             <nav id="question-grid" class="question-grid" aria-label="Jump to a question"></nav>
             <div class="grid-legend"><span><i class="dot correct"></i>Correct</span><span><i class="dot incorrect"></i>Incorrect</span><span><i class="dot unanswered"></i>Unanswered</span></div>
-            <button id="submit-group" class="button primary submit-button" type="button" disabled>Submit group</button>
-            <p class="submit-note">Submit shows your score and starts a fresh attempt for this group only. Unanswered questions count toward the total.</p>
+            <p class="submit-note">Submit shows your score and starts a fresh attempt for this group only. Unanswered questions count toward the total. The Submit button floats at the bottom of the screen.</p>
           </div>
         </aside>
         <div id="question-list" class="question-list"></div>
+      </div>
+      <div class="floating-submit" role="region" aria-label="Submit group">
+        <span id="float-count" class="float-count">0 / 50 answered</span>
+        <button id="submit-group" class="button primary submit-button" type="button" disabled>Submit group</button>
       </div>
     </section>
   </main>
