@@ -4,10 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#142c2a">
-  <meta name="description" content="IC 86 Risk Management practice: 400 PDF questions, eight groups of 50, instant explanations, and saved progress.">
+  <meta name="description" content="IC 86 Risk Management practice: 400 PDF questions plus 200 added practice questions, ten groups, instant explanations, and session-only progress.">
   <title>IC 86 | Risk Management Practice</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="questions.js"></script>
+  <script defer src="extra-group-9.js"></script>
+  <script defer src="extra-group-10.js"></script>
+  <script defer src="questions-extra.js"></script>
   <script defer src="quiz-core.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -19,7 +22,9 @@
       <span>IC 86 Practice<small>RISK MANAGEMENT</small></span>
     </a>
     <div class="header-right">
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
       <span class="save-status" id="save-status">Checking saved progress...</span>
+      <a class="text-link" href="#report">Overall report</a>
       <a class="text-link" href="source.pdf" target="_blank" rel="noopener">Source PDF <span aria-hidden="true">&#8599;</span></a>
     </div>
   </header>
@@ -32,25 +37,32 @@
         <div class="hero-copy">
           <span class="eyebrow">YOUR PERSONAL STUDY SPACE</span>
           <h1 id="home-title">A little practice.<br>A lot more <em>confidence.</em></h1>
-          <p>Work through the complete IC 86 question bank, 50 questions at a time. Learn from every answer, and pick up exactly where you left off.</p>
+          <p>Work through the IC 86 question bank in ten groups: eight of 50 PDF questions and two of 100 added practice questions. Learn from every answer; progress lasts until you close the tab.</p>
           <a id="resume-link" class="button primary" href="#group-1">Start practicing <span aria-hidden="true">&#8594;</span></a>
           <span class="hero-note">No timer. No sign-up. Your own pace.</span>
         </div>
         <div class="hero-card">
           <span class="eyebrow">THE COMPLETE QUESTION BANK</span>
-          <div class="hero-number">400<span>questions to build your confidence</span></div>
-          <div class="hero-card-bottom"><span><strong>8</strong> practice groups</span><span><strong>50</strong> questions each</span></div>
-          <div class="total-progress"><span id="total-progress-label">0 of 400 answered</span><progress id="total-progress" aria-label="Overall question completion" value="0" max="400">0 of 400</progress></div>
+          <div class="hero-number">600<span>questions to build your confidence</span></div>
+                    <div class="hero-card-bottom"><span><strong>10</strong> practice groups</span><span><strong>50-100</strong> questions each</span></div>
+                    <div class="total-progress"><span id="total-progress-label">0 of 600 answered</span><progress id="total-progress" aria-label="Overall question completion" value="0" max="600">0 of 600</progress></div>
         </div>
       </div>
 
       <div class="section-heading"><div><span class="eyebrow">CHOOSE YOUR NEXT CHAPTER</span><h2>Practice groups</h2></div><span class="muted">All questions, in PDF order</span></div>
       <div id="group-cards" class="group-cards"></div>
       <div class="how-it-works">
-        <div><span class="step-number">01</span><h3>Choose a group</h3><p>Eight clickable sets, each with 50 questions. Switch sets whenever you like.</p></div>
+        <div><span class="step-number">01</span><h3>Choose a group</h3><p>Ten clickable sets. Switch sets whenever you like.</p></div>
         <div><span class="step-number">02</span><h3>Learn immediately</h3><p>Pick an answer to see whether it is correct, the right answer, and the PDF explanation.</p></div>
-        <div><span class="step-number">03</span><h3>Keep your progress</h3><p>Refresh or close the page without losing answers. Only Submit refreshes the current set.</p></div>
+        <div><span class="step-number">03</span><h3>Keep your progress</h3><p>Refreshing keeps your answers, but closing the tab or browser resets all progress. Submit refreshes the current set.</p></div>
       </div>
+    </section>
+
+    <section id="report-view" class="home-view" aria-labelledby="report-title" hidden>
+      <a class="back-link" href="#groups"><span aria-hidden="true">&#8592;</span> All practice groups</a>
+      <div class="section-heading"><div><span class="eyebrow">SAVED ACROSS VISITS</span><h2 id="report-title">Overall report</h2></div><span id="tracker-status" class="muted">Kept in this browser even after you close the site</span></div>
+      <div id="report-body"></div>
+      <button id="reset-report" class="button" type="button">Erase overall report</button>
     </section>
 
     <section id="practice-view" class="practice-view" aria-labelledby="group-title" hidden>
@@ -58,7 +70,7 @@
       <nav id="group-tabs" class="group-tabs" aria-label="Practice groups"></nav>
       <div class="practice-heading">
         <div><span id="group-range" class="eyebrow"></span><h1 id="group-title"></h1><p>Choose one answer per question. You can change answers until you submit.</p></div>
-        <span class="saved-pill">Progress stays saved on refresh</span>
+        <span class="saved-pill">Resets when you close the tab</span>
       </div>
       <div id="last-result" class="last-result" hidden></div>
       <div class="practice-layout">
@@ -66,6 +78,7 @@
           <div class="sidebar-inner">
             <div class="sidebar-heading"><h2>Your progress</h2><span id="answered-count">0 / 50</span></div>
             <progress id="group-progress" aria-label="Current group completion" value="0" max="50">0 of 50</progress>
+                        <p class="attempt-line">Attempts submitted: <strong id="attempt-count">0</strong></p>
             <div class="score-breakdown"><span><i class="dot correct"></i><strong id="correct-count">0</strong> correct</span><span><i class="dot incorrect"></i><strong id="incorrect-count">0</strong> incorrect</span></div>
             <nav id="question-grid" class="question-grid" aria-label="Jump to a question"></nav>
             <div class="grid-legend"><span><i class="dot correct"></i>Correct</span><span><i class="dot incorrect"></i>Incorrect</span><span><i class="dot unanswered"></i>Unanswered</span></div>
@@ -80,8 +93,8 @@
 
   <footer class="site-footer">
     <strong>Practice with purpose.</strong>
-    <p>Questions, answers, and explanations from your TOP4SURE PDF, used with your confirmed permission. Repeated questions and the original answer key are retained.</p>
-    <p>Saved only in this browser, on this device. Clearing browser data or using private browsing may remove progress. Source explanations may contain errors; missing ones are clearly marked.</p>
+    <p>Questions 1-400, answers, and explanations are from your TOP4SURE PDF, used with your confirmed permission. Questions 401-600 are added practice questions. Repeated questions and the original answer key are retained.</p>
+        <p>Progress is kept only for the current browser tab session and is cleared when the tab or browser is closed. Source explanations may contain errors; missing ones are clearly marked.</p>
   </footer>
 
   <dialog id="result-dialog" class="result-dialog" aria-labelledby="result-title">

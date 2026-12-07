@@ -23,13 +23,15 @@ Open <http://127.0.0.1:4173>. Stop the server with Ctrl+C.
 
 ## How it works
 
-- All 400 PDF question entries, including repeats, are retained in PDF order in eight linked groups of 50.
+- All 400 PDF question entries, including repeats, are retained in PDF order in groups 1-8 (50 each). Groups 9 and 10 hold 100 added practice questions each (questions 401-600, in `extra-group-9.js` and `extra-group-10.js`, merged by `questions-extra.js`). Each group shows its attempts, correct and incorrect counters.
+- **Overall report** (header link, `#report`) is a consolidated tracker saved in local storage: questions attempted, latest-answer correctness, accuracy, per-group submits/best/last scores and submission history. It survives refresh and closing the browser; an "Erase overall report" button clears it. Per-tab group answers still reset on close.
+- Use the header button to switch dark mode; this preference is the only thing remembered across visits.
 - Select one option to immediately see the correct answer and the source explanation. Answers can be changed before submission.
-- Each group keeps its own answers. Refreshing, closing the page, returning home, and switching groups do not reset attempts.
+- Each group keeps its own answers. Refreshing, returning home, and switching groups do not reset attempts, but closing the tab or browser resets all progress (session storage).
 - **Submit group** displays the score and clears only that group's answers for a fresh attempt. Unanswered questions are included in the 50-question total. The previous submitted score remains visible.
 - Every question links to its original PDF page.
-- Progress is saved synchronously in local browser storage. It is not synchronized across devices, browsers, or different website addresses. Use the same opening method consistently: a local file and the local-server address have separate saved progress.
-- Private browsing or clearing browser data can remove progress. If saving fails, the website displays an error and pauses answering/submission rather than pretending to save. Unreadable saved data is not automatically cleared.
+- Progress is held in session storage for the current tab only, so it is cleared when the tab or browser is closed.
+- If saving fails, the website displays an error and pauses answering/submission rather than pretending to save. Unreadable saved data is not automatically cleared.
 
 ## Source accuracy
 
