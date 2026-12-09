@@ -699,7 +699,7 @@ globalThis.IC86_BANK = {
       ],
       "answer": "Sales - (Variable costs + Factory fixed costs + Allocated overheads)",
       "explanation": "The gross profit is arrived at by deducting all expenses from the sales i.e.:\nSales – (Variable costs + Factory fixed costs + Allocated overheads)",
-      "correctIndex": 2
+      "correctIndex": 3
     },
     {
       "id": 42,
@@ -2994,7 +2994,7 @@ globalThis.IC86_BANK = {
       ],
       "answer": "[Cost of Debt x Debt value/firm value] + [Cost of Equity x Equity value / Firm value] + [Cost of insurance x Insurance value / firm value]",
       "explanation": "Shimpi (1995) defined the term Insurative as any corporate capital resource, be it debit,\nequity, insurance, derivative, contingent capital or any other. He then builds an\nInsurative Model defining total average cost of capital (TACC):\n[Cost of Debt x Debt value/firm value] + [Cost of Equity x Equity value / Firm value] +\n[Cost of insurance x Insurance value / firm value]",
-      "correctIndex": 1
+      "correctIndex": 4
     },
     {
       "id": 177,
@@ -5714,7 +5714,7 @@ globalThis.IC86_BANK = {
       ],
       "answer": "3-1+4",
       "explanation": "Net contribution = Sales – (Gross profit + Variable costs)\nTherefore, Net Contribution would be: 3 – 1 + 4",
-      "correctIndex": 0
+      "correctIndex": 2
     },
     {
       "id": 337,
