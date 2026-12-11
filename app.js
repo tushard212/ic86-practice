@@ -58,7 +58,7 @@
       card.setAttribute("aria-label", `Group ${groupId}, questions ${groupRange(groupId)}, ${summary.answered} of ${size} answered`);
       const top = element("div", "card-top");
       top.append(element("span", "group-number", String(groupId).padStart(2, "0")), element("span", "card-arrow", "\u2197"));
-      card.append(top, element("h3", "", `Group ${groupId}`), element("p", "muted", `Questions ${groupRange(groupId)}`));
+      card.append(top, element("h3", "", groupId === 11 ? "Group 11 \u00b7 Special" : `Group ${groupId}`), element("p", "muted", groupId === 11 ? `Basel, finite risk / ART, full forms \u00b7 ${size} questions` : `Questions ${groupRange(groupId)}`));
       const progress = element("progress");
       progress.max = size;
       progress.value = summary.answered;

@@ -5,8 +5,9 @@
     ...Array.from({ length: 8 }, (_, index) => ({ id: index + 1, start: index * 50 + 1, size: 50 })),
     { id: 9, start: 401, size: 100 },
     { id: 10, start: 501, size: 100 },
+    { id: 11, start: 601, size: 86 },
   ]);
-  const TOTAL = 600;
+  const TOTAL = 686;
 
   function groupInfo(groupId) {
     const group = GROUPS[groupId - 1];
@@ -16,7 +17,7 @@
 
   function validateBank(bank) {
     if (!bank || bank.version !== 1 || bank.questions?.length !== TOTAL) {
-      throw new Error("The question bank must contain 600 questions in ten groups.");
+      throw new Error("The question bank must contain 686 questions in eleven groups.");
     }
     bank.questions.forEach((question, index) => {
       if (question.id !== index + 1 || typeof question.prompt !== "string" || !question.prompt.trim() ||
@@ -123,7 +124,13 @@
 
   function readState(storage, key, bank) {
     const saved = storage.getItem(key);
-    return saved === null ? createState(bank) : validateState(JSON.parse(saved), bank);
+    if (saved === null) return createState(bank);
+    const parsed = JSON.parse(saved);
+    // Progress saved before group 11 existed gets an empty entry for the new group.
+    if (parsed && parsed.groups && !Array.isArray(parsed.groups)) {
+      for (const { id } of GROUPS) parsed.groups[id] = parsed.groups[id] || { answers: {}, lastResult: null, attempts: 0 };
+    }
+    return validateState(parsed, bank);
   }
 
   function persistState(storage, key, bank, update) {
