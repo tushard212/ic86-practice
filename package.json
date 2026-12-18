@@ -1,0 +1,19 @@
+{
+  "name": "ic86-practice",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "extract": "node tools/extract.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "redis": "^5.8.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "pdfjs-dist": "^5.4.624",
+    "valkey-wasm": "0.1.1"
+  }
+}

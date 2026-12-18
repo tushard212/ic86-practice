@@ -1,0 +1,30 @@
+---
+title: "IC 86 | LLD - request admission pipeline, cheapest rejection first"
+---
+flowchart LR
+    In(["Request"]) --> D["1 Deadline<br/>end-to-end budget"]
+    D --> S["2 Session or webhook<br/>signature verified"]
+    S --> L{"3 Load shedder<br/>event-loop p99 lag"}
+    L -->|"overloaded and<br/>low or normal priority"| E1["503 OVERLOADED"]
+    L --> DC{"4 Local deny cache"}
+    DC -->|"recently limited"| E2["429 RATE_LIMITED"]
+    DC --> BF{"5 Bulkhead full?"}
+    BF -->|yes| E3["503 CAPACITY_EXHAUSTED"]
+    BF --> RB{"6 Per-instance<br/>route bucket"}
+    RB -->|empty| E1
+    RB --> RL{"7 Per-user bucket<br/>Redis Lua, atomic"}
+    RL -->|denied| E2
+    RL -->|"Redis slow or down:<br/>breaker opens"| FB{"Route fallback policy"}
+    FB -->|local| LU{"Local per-user bucket"}
+    FB -->|reject| E4["503 LIMITER_UNAVAILABLE"]
+    LU -->|denied| E2
+    LU --> BH
+    RL -->|allowed| BH["8 Bulkhead slot<br/>bounded FIFO queue"]
+    BH --> H["9 Handler<br/>idempotency key + DB transaction"]
+    H --> OK(["2xx after commit"])
+    D -.->|"budget exhausted at any step"| E5["504 REQUEST_TIMEOUT"]
+
+    classDef reject fill:#ffe4e6,stroke:#be123c,color:#881337
+    classDef ok fill:#d1fae5,stroke:#047857,color:#064e3b
+    class E1,E2,E3,E4,E5 reject
+    class OK,H ok

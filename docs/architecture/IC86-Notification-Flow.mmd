@@ -1,0 +1,42 @@
+---
+title: "IC 86 | Notification outbox, factory and provider failover"
+---
+sequenceDiagram
+    autonumber
+    participant A as Quiz or billing API
+    participant D as PostgreSQL
+    participant W as Outbox dispatcher
+    participant F as NotificationFactory
+    participant C as ChannelSender
+    participant P1 as Primary provider
+    participant P2 as Backup provider
+    A->>D: One transaction: business change + outbox row (unique delivery key)
+    D-->>A: Commit
+    Note over A,D: Learner gets the response now. Delivery never blocks it.
+    W->>D: Claim due rows FOR UPDATE SKIP LOCKED, new lease token, attempts + 1
+    D-->>W: Leased jobs, DB clock decides expiry
+    W->>F: create(channel)
+    F-->>W: ChannelSender with strategy and ordered providers
+    W->>C: send(message, delivery key)
+    C->>C: Strategy validates recipient and payload
+    alt Invalid payload
+        C-->>W: rejected
+        W->>D: Dead-letter if lease token still matches
+    else Valid payload
+        C->>P1: Quota, breaker, bulkhead, timeout
+        alt Accepted
+            P1-->>C: Provider reference
+            C-->>W: sent
+            W->>D: Complete if lease token still matches
+        else Not sent: breaker open, throttled or confirmed refusal
+            C->>P2: Fail over to backup provider
+            P2-->>C: Accepted or not sent
+            C-->>W: sent, or retry with Retry-After
+            W->>D: Complete, or reschedule with jittered backoff or DLQ
+        else Timeout after request started
+            Note over C,P1: Outcome unknown. Never fail over, a duplicate is possible.
+            C-->>W: unknown with retry-safe flag
+            W->>D: Retry pinned to same idempotent provider, else reconcile
+        end
+    end
+    Note over W,D: A stale worker cannot overwrite a job re-leased by another worker.

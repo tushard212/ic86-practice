@@ -1,0 +1,41 @@
+---
+title: IC 86 | Answer saves and Submit across tabs
+---
+sequenceDiagram
+    autonumber
+    actor L as Learner
+    participant G as Gateway
+    participant A as Any API replica
+    participant D as PostgreSQL primary
+    L->>G: Save choice or Submit with attempt ID, revision and request key
+    G->>G: Set deadline, verify session and check shared route quota
+    alt Quota exceeded or service saturated
+        G-->>L: 429 for quota or 503 for overload, with Retry-After
+        Note over L: Keep draft pending, do not reset
+    else Admitted within reserved write capacity
+        G->>A: Forward identity and remaining budget
+        A->>D: Begin, lock attempt, check ownership and entitlement
+        Note over A,D: Deny unauthorized access before any data or replay
+        A->>D: Look up scoped key and request fingerprint
+        alt Identical committed request
+            D-->>A: Original outcome, no new changes
+            A-->>L: Replay result, never replace a newer UI revision
+        else Reused key with different payload, stale revision or closed attempt
+            A->>D: Roll back
+            A-->>L: 409 conflict, refresh state and reconcile draft
+        else New valid answer
+            A->>D: Upsert by attempt + entry, advance revision, store receipt and event
+            D-->>A: Commit confirmed
+            A-->>L: Saved revision, correct answer and explanation
+        else New valid Submit
+            Note over L,A: Wait for pending saves before Submit, reject empty attempts
+            A->>D: Score pinned version, close attempt, create one result and successor
+            A->>D: Store receipt and outbox event in same transaction
+            D-->>A: Commit confirmed
+            A-->>L: Result and new attempt ID for this group only
+        end
+    end
+    opt Response lost or commit outcome unknown
+        L->>G: Retry same request key and payload within retry budget
+        Note over G,D: Repeat admission and lookup, never assume the prior write failed
+    end

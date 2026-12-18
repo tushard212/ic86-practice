@@ -1,0 +1,79 @@
+---
+title: "IC 86 | LLD - design patterns in the reliability layer"
+---
+classDiagram
+    direction LR
+    class RequestAdmission {
+        +admit(route, principal, operation, options) Promise
+    }
+    class LoadShedder {
+        +shouldShed(priority) boolean
+        +level() number
+    }
+    class CircuitBreaker {
+        +execute(operation, options) Promise
+        +state() BreakerState
+    }
+    class Bulkhead {
+        +run(operation, options) Promise
+        +isFull() boolean
+    }
+    class TokenBucket {
+        +take() Decision
+    }
+    class NotificationFactory {
+        +create(channel) ChannelSender
+        +health() object
+    }
+    class ChannelSender {
+        +send(notification, options) DeliveryResult
+    }
+    class ChannelStrategy {
+        <<interface>>
+        +validate(message) string
+    }
+    class EmailStrategy
+    class SmsStrategy
+    class PushStrategy
+    class ResilientProvider {
+        <<decorator>>
+        +send(message, options) Promise
+    }
+    class ProviderAdapter {
+        <<interface>>
+        +send(message, options) Promise
+    }
+    class OutboxDispatcher {
+        +runOnce() Summary
+        +start()
+        +stop()
+    }
+    class OutboxRepository {
+        <<interface>>
+        +claim(options) Job[]
+        +complete(job, outcome) boolean
+        +reschedule(job, options) boolean
+        +deadLetter(job, reason) boolean
+        +markUnknown(job, details) boolean
+    }
+    class PostgresOutboxRepository
+    class MemoryOutboxRepository
+
+    RequestAdmission o-- LoadShedder
+    RequestAdmission o-- CircuitBreaker : Redis breaker
+    RequestAdmission o-- Bulkhead : per route
+    RequestAdmission o-- TokenBucket : instance and fallback
+    NotificationFactory ..> ChannelSender : creates
+    ChannelSender o-- ChannelStrategy : strategy
+    ChannelSender o-- "1..*" ResilientProvider : chain of responsibility
+    ChannelStrategy <|.. EmailStrategy
+    ChannelStrategy <|.. SmsStrategy
+    ChannelStrategy <|.. PushStrategy
+    ResilientProvider o-- CircuitBreaker
+    ResilientProvider o-- Bulkhead
+    ResilientProvider o-- TokenBucket : provider quota
+    ResilientProvider o-- ProviderAdapter : wraps
+    OutboxDispatcher --> NotificationFactory
+    OutboxDispatcher --> OutboxRepository : repository
+    OutboxRepository <|.. PostgresOutboxRepository
+    OutboxRepository <|.. MemoryOutboxRepository

@@ -1,0 +1,78 @@
+---
+title: "IC 86 | HLD - solid = learner request path, dashed = async, replication or scale-up"
+---
+flowchart TB
+    User(["Learner or admin browser"])
+    PSP["Payment provider<br/>hosted checkout + signed webhooks"]
+
+    subgraph Edge["1 - Edge"]
+        CDN["DNS, TLS, CDN, WAF<br/>IP throttling and bot rules"]
+        Static["Static UI and free preview<br/>versioned assets, long cache"]
+        Links["Short-link redirects<br/>cached at edge with TTL"]
+    end
+
+    subgraph App["2 - API tier: stateless replicas, 2+ zones, autoscaled"]
+        LB["Managed load balancer<br/>health checks, connection draining"]
+        Pipe["Request pipeline in every replica<br/>deadline, session, load shedder,<br/>rate limit, bulkhead"]
+        Quiz["Quiz API - critical<br/>save, Submit, results"]
+        Pay["Billing API - critical<br/>orders, webhook inbox"]
+        Misc["Auth, dashboard, reports, links<br/>normal or low priority"]
+        Cache["In-process cache<br/>immutable question-bank versions"]
+    end
+
+    subgraph Shared["3 - Shared state"]
+        Redis[("Redis or Valkey<br/>per-user token buckets<br/>not a source of truth")]
+        Bouncer["PgBouncer<br/>caps total DB connections"]
+        PG[("PostgreSQL primary<br/>users, access, attempts, results,<br/>payment inbox, notification outbox")]
+        Standby[("Synchronous standby<br/>second zone, automatic failover")]
+        Replica[("Read replica<br/>reports - add when needed")]
+        Backup["PITR backups<br/>restore drills"]
+    end
+
+    subgraph Async["4 - Workers: separate processes and limits"]
+        Inbox["Payment event processor<br/>dedupe, verify amount, grant access"]
+        Recon["Reconciliation job<br/>poll provider, repair drift"]
+        Dispatcher["Outbox dispatcher<br/>SKIP LOCKED leases, backoff, DLQ"]
+        Factory["NotificationFactory<br/>email, SMS, push strategies"]
+        Resilient["Resilient provider decorator<br/>breaker, timeout, bulkhead, quota"]
+        Senders["Primary then backup provider"]
+        DLQ["Dead letters + alert"]
+    end
+
+    Obs["Observability<br/>metrics, traces, logs, SLO alerts"]
+
+    User --> CDN
+    CDN --> Static
+    CDN --> Links
+    Links -->|cache miss| LB
+    CDN -->|uncached API| LB
+    PSP -->|signed webhook| CDN
+    LB --> Pipe
+    Pipe -->|"atomic Lua check; breaker + local fallback"| Redis
+    Pipe --> Quiz & Pay & Misc
+    Quiz --- Cache
+    Quiz & Pay & Misc --> Bouncer
+    Bouncer -->|"commit before 2xx"| PG
+    PG -->|sync replication| Standby
+    PG -.->|async replication| Replica
+    Misc -.->|report reads| Replica
+    PG -.-> Backup
+    Pay -->|"create order: timeout, breaker,<br/>retry with idempotency key"| PSP
+    PG -.->|committed rows only| Inbox & Dispatcher
+    Recon -.-> PSP
+    Recon -.-> PG
+    Dispatcher -.-> Factory -.-> Resilient -.-> Senders
+    Dispatcher -.->|attempts exhausted| DLQ
+    App -.-> Obs
+    Async -.-> Obs
+
+    classDef entry fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e
+    classDef critical fill:#d1fae5,stroke:#047857,color:#064e3b,stroke-width:2px
+    classDef external fill:#fef3c7,stroke:#b45309,color:#78350f
+    classDef failure fill:#ffe4e6,stroke:#be123c,color:#881337
+    classDef optional fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-dasharray:5 5
+    class CDN,LB,Pipe,Redis entry
+    class Quiz,Pay,Bouncer,PG,Standby critical
+    class PSP,Senders,Resilient external
+    class DLQ failure
+    class Replica optional
